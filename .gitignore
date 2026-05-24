@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Gradio specifics
+.gradio/
+
+# Models and large files (just in case)
+*.pt
+*.pth
+*.onnx
+*.weights
+
+# IDEs and Editors
+.idea/
+.vscode/
+*.swp
+*.swo
