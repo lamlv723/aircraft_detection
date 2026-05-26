@@ -1,7 +1,6 @@
-import gradio as gr
+import cv2
 from ultralytics import YOLO
 from huggingface_hub import hf_hub_download
-from PIL import Image
 import numpy as np
 
 # Download the model weights from Hugging Face Hub
@@ -15,30 +14,44 @@ print("Loading model...")
 # Load the YOLO model
 model = YOLO(model_path)
 
-def predict(image):
-    # The model expects a PIL image or numpy array
-    # Run inference
-    results = model(image)
+# Translate Russian class names to English so the font renders correctly
+model.model.names = {
+    0: 'UAV Copter',
+    1: 'Airplane',
+    2: 'Helicopter',
+    3: 'Bird',
+    4: 'UAV Airplane'
+}
+
+url = "https://stream-5gw.1000eyes.de/cupertino/hamDDFB28.stream/chunklist_w1306918765.m3u8"
+print(f"Connecting to video stream: {url}")
+cap = cv2.VideoCapture(url)
+
+if not cap.isOpened():
+    print("Error: Could not open video stream.")
+    exit()
+
+print("Starting inference... Press 'ESC' or 'q' to stop.")
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        print("End of stream or failed to grab frame.")
+        break
+
+    # Run inference on the current frame
+    results = model(frame, verbose=False)
     
-    # Extract the resulting image with bounding boxes
     # results[0].plot() returns a numpy array (BGR format)
-    res_image = results[0].plot()
+    # which is exactly what OpenCV expects.
+    res_frame = results[0].plot()
     
-    # Convert BGR to RGB for PIL/Gradio
-    # YOLO returns BGR but gradio expects RGB (or PIL Image)
-    res_image_rgb = res_image[..., ::-1]
+    cv2.imshow("Flying Objects Detection Stream", res_frame)
     
-    return Image.fromarray(res_image_rgb)
+    # Press 'q' or 'ESC' to exit
+    key = cv2.waitKey(1) & 0xFF
+    if key == 27 or key == ord('q'):
+        break
 
-# Create a Gradio Interface
-iface = gr.Interface(
-    fn=predict,
-    inputs=gr.Image(type="pil", label="Upload an Image"),
-    outputs=gr.Image(type="pil", label="Detected Flying Objects"),
-    title="Flying Objects Detection (YOLOv8)",
-    description="This is a quick demo for the `Javvanny/yolov8m_flying_objects_detection` model. Upload an image of the sky, planes, or drones to see the detection in action.",
-    examples=[]
-)
-
-if __name__ == "__main__":
-    iface.launch()
+cap.release()
+cv2.destroyAllWindows()

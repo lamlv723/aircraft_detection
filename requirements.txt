@@ -1,5 +1,4 @@
 ultralytics
 huggingface_hub
-gradio
 opencv-python
-pillow
+numpy

@@ -1,6 +1,6 @@
 # Flying Objects Detection (YOLOv8)
 
-This is a Gradio-based web application for detecting flying objects (like planes, drones, etc.) in images using the pre-trained `Javvanny/yolov8m_flying_objects_detection` YOLOv8 model from Hugging Face Hub.
+This is an OpenCV-based Python application for detecting flying objects (like planes, drones, etc.) in real-time streaming video using the pre-trained `Javvanny/yolov8m_flying_objects_detection` YOLOv8 model from Hugging Face Hub.
 
 ## Prerequisites
 
@@ -25,20 +25,17 @@ This is a Gradio-based web application for detecting flying objects (like planes
    ```bash
    pip install -r requirements.txt
    ```
-   This will install `ultralytics`, `huggingface_hub`, `gradio`, `opencv-python`, and `pillow`.
+   This will install `ultralytics`, `huggingface_hub`, `opencv-python`, and `numpy`.
 
 ## Running the Application
 
-1. **Start the Gradio app**:
+1. **Run the script**:
    ```bash
    python app.py
    ```
    *Note: The first time you run the application, it will download the model weights from the Hugging Face Hub.*
 
-2. **Open your browser**:
-   Once the server starts, it will print a local URL to the terminal (typically `http://127.0.0.1:7860`). Open this URL in your web browser.
-
-3. **Usage**:
-   - Upload an image containing the sky, planes, or drones via the "Upload an Image" box.
-   - The app will automatically run the YOLO inference.
-   - The result will be displayed with bounding boxes around the detected flying objects.
+2. **Usage**:
+   - The script will automatically connect to the pre-configured video stream URL.
+   - A new video window titled "Flying Objects Detection Stream" will open locally, showing real-time bounding boxes around detected flying objects.
+   - To stop the stream, select the video window and press the `ESC` or `q` key.
